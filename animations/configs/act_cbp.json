@@ -1,0 +1,18 @@
+{
+  "num_tasks": 100,
+  "use_gpu": 0,
+  "to_log": true,
+  "num_features": 100,
+  "num_hidden_layers": 3,
+  "opt": "sgd",
+  "step_size": 0.01,
+  "agent": "cbp",
+  "accumulate": true,
+  "util_type": "adaptable_contribution",
+  "replacement_rate": 0.0001,
+  "decay_rate": 0.99,
+  "mt": 100,
+  "seed": 0,
+  "log_unit_activity": true,
+  "data_file": "data/act/cbp_0"
+}
