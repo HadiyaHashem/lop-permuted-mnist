@@ -1,0 +1,4 @@
+Backprop: first 10 tasks 91.41 +/- 0.10   last 10 tasks 83.25 +/- 0.64   (n=10, sample SD)
+Continual backprop: first 10 tasks 92.32 +/- 0.07   last 10 tasks 92.28 +/- 0.05   (n=10, sample SD)
+Paired gap (CBP - BP), last 10 tasks: 9.03 +/- 0.64; min over seeds 7.90
+saved /Users/hadiyahashem/Downloads/lop-pmnist-seeded/results/s10_bp_vs_cbp.png

@@ -1,0 +1,6 @@
+bp                     last 10 tasks: 83.30 +/- 0.72   (n=5, sample SD, from data/s10/bp)
+cbp                    last 10 tasks: 92.27 +/- 0.02   (n=5, sample SD, from data/abl4/cbp)
+cbp_random             last 10 tasks: 86.83 +/- 0.06   vs cbp -5.45   (n=5, sample SD, from data/abl4/cbp_random)
+cbp_most_useful        last 10 tasks: 81.38 +/- 0.27   vs cbp -10.90   (n=5, sample SD, from data/abl4/cbp_most_useful)
+cbp_random_outgoing    last 10 tasks: 91.56 +/- 0.05   vs cbp -0.71   (n=5, sample SD, from data/abl4/cbp_random_outgoing)
+saved /Users/hadiyahashem/Downloads/lop-pmnist-seeded/results/abl4_ablation.png
