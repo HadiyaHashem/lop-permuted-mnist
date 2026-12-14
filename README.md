@@ -8,28 +8,7 @@ It does not reimplement the method. It runs the authors' public code ([shibhansh
 - configs, run scripts and plotting scripts for three seeded experiments;
 - the results: figures, summary numbers and per-task accuracy for every run.
 
-## Experiments
-
-All runs use the same scaled-down setting: 100 permuted-MNIST tasks of 60,000 examples, seen one at a time (batch size 1, one pass), a network of 3 hidden layers × 100 ReLU units, and plain SGD with step size 0.01. CBP uses decay rate 0.99, maturity threshold 100 and the `adaptable_contribution` utility.
-
-| Tag | What | Variants | Seeds | Runs |
-|---|---|---|---|---|
-| `s10` | Main comparison | BP, CBP (replacement rate 1e-4) | 0–9 | 20 |
-| `abl4` | CBP ablation, rate 1e-4 | cbp, cbp_random, cbp_most_useful, cbp_random_outgoing | 0–4 | 20 |
-| `abl6` | CBP ablation, rate 1e-6 | as `abl4`, plus cbp_no_bias_corr | 0–4 | 25 |
-
-Ablation variants:
-
-| Variant | Change from CBP |
-|---|---|
-| `cbp_random` | Replaces randomly chosen mature units (`"util_type": "random"`, no patch needed) |
-| `cbp_most_useful` | Replaces the highest-utility mature units instead of the lowest |
-| `cbp_random_outgoing` | New units get random outgoing weights instead of zero |
-| `cbp_no_bias_corr` | Skips the next-layer bias adjustment on replacement |
-
-The ablation plots use BP from `s10` (seeds 0–4) as the reference line, since it has identical seeds and settings.
-
-**Seeding.** Run *i* uses seed *i* for Python, NumPy and PyTorch. So BP seed *i*, CBP seed *i* and every ablation variant's seed *i* start from the same initial weights and see the same sequence of task permutations. On the same machine and software versions, a rerun reproduces the run exactly (verified, see Results). On other hardware or PyTorch versions, results may differ slightly.
+There are three seeded experiments: `s10`, the main BP vs CBP comparison (10 seeds), and `abl4` and `abl6`, ablations of CBP at replacement rates 1e-4 and 1e-6 (5 seeds each). All use 100 tasks, 3 hidden layers of 100 units and SGD with step size 0.01. The settings, findings and notes on the official code are in the accompanying report.
 
 ## Setup
 
@@ -110,46 +89,6 @@ Numbers are the mean over seeds of each run's average online accuracy over tasks
 
 **Compute.** On an Apple M4 (4 performance + 6 efficiency cores, CPU only), single runs measured about 4,500 iterations/s for BP and 2,500 for CBP, so one 100-task run (6 million steps) takes about 22 minutes for BP and 40 for CBP. With 6 runs in parallel, each run slows down; six runs finished in about an hour, so a 20-run experiment takes about 4–5 hours.
 
-## Results
-
-All numbers are mean ± sample SD across seeds of each run's average online accuracy over the given tasks.
-
-**Main comparison (`s10`, 10 seeds).** BP loses about 8 points over 100 tasks, while CBP stays flat. CBP ends above BP on every seed. See `results/s10_bp_vs_cbp.png`.
-
-| Method | Tasks 1–10 (%) | Tasks 91–100 (%) |
-|---|---|---|
-| BP | 91.41 ± 0.10 | 83.25 ± 0.64 |
-| CBP (rate 1e-4) | 92.32 ± 0.07 | 92.28 ± 0.05 |
-
-Paired gap, CBP minus BP over tasks 91–100, per seed: 9.03 ± 0.64 points (smallest over the 10 seeds: 7.90).
-
-**Ablation (5 seeds, tasks 91–100).** BP is `s10` seeds 0–4. See `results/abl4_ablation.png` and `results/abl6_ablation.png`.
-
-| Variant | Rate 1e-4 | vs CBP | Rate 1e-6 | vs CBP |
-|---|---|---|---|---|
-| bp | 83.30 ± 0.72 | −8.97 | 83.30 ± 0.72 | −7.65 |
-| cbp | 92.27 ± 0.02 | — | 90.95 ± 0.06 | — |
-| cbp_random | 86.83 ± 0.06 | −5.45 | 90.54 ± 0.20 | −0.41 |
-| cbp_most_useful | 81.38 ± 0.27 | −10.90 | 89.07 ± 0.08 | −1.88 |
-| cbp_random_outgoing | 91.56 ± 0.05 | −0.71 | 90.81 ± 0.13 | −0.14 |
-| cbp_no_bias_corr | not run (no-op, see below) | — | 90.95 ± 0.06 | 0.00 |
-
-Every CBP variant avoids the decay seen with BP, at both rates. The variants differ in the level they settle at. At rate 1e-4, replacing random or most-useful units costs 5.5 and 10.9 points against utility-based replacement, and random outgoing weights cost 0.7 points. At rate 1e-6, where about 100 times fewer units are replaced, each gap shrinks by a factor of 5–13 and the order stays the same. This is consistent with the cost of a replacement scheme growing with the number of units it replaces. The −0.14 at 1e-6 is about one SD and should be read as uncertain.
-
-**Reproducibility check.** CBP seed 0 appears in both `s10` and `abl4` with identical settings. The two runs were made separately, on different days, and produced identical accuracy at every one of the 6 million steps, as well as identical rank, weight-magnitude and dead-unit statistics. The run files differ byte-for-byte only in serialization details. So the `abl4` CBP runs duplicate `s10` CBP seeds 0–4.
-
-## Notes on the official code
-
-Found while running it. Line numbers refer to the commit above.
-
-- **The bias correction never takes effect.** `GnT.test_features` sets a replaced unit's running mean activation to zero (`lop/algos/gnt.py`, line 174). `gen_new_features` then adds `outgoing weight × mean activation` to the next layer's bias, which is always zero. A seeded one-task run at rate 1e-4 gave bit-identical accuracies with and without the correction, as did the 1e-6 experiment above. That is why `cbp_no_bias_corr` matches `cbp` exactly, and why it isn't run at 1e-4.
-- **The maturity threshold is ignored.** `online_expr.py` reads it only if the config has a key `maturity_threshold`, then takes the value of `mt`. The configs contain only `mt`, so the default (100) is always used. Here that equals the configured value, so it makes no difference.
-- **`accumulate` is hard-coded.** It is set to `True` for CBP in `online_expr.py`, so the config value has no effect.
-- **No seeding, no resume.** The original code sets no seed, so runs aren't reproducible without `patches/patch_seed.py`. A stopped run restarts from task 0. Results are checkpointed every `num_tasks / 10` tasks.
-- **macOS quirks.** `multi_param_expr.py` uses `rm -r --force` (GNU only) and a non-recursive `mkdir`. `prepare_runs.sh` creates the output folders itself.
-- **README file name.** The official README calls the training script `expr.py`. It's actually `online_expr.py`.
-- **CPU fallback.** The code only checks for CUDA, so on a Mac it runs on the CPU whatever `use_gpu` says.
-
 ## Repository layout
 
 ```
@@ -167,10 +106,6 @@ plot_ablation.py            ablation figure and summary
 export_csv.py               per-task accuracy of every run as CSV
 results/                    figures, summaries, CSVs
 ```
-
-## Acknowledgements
-
-The training code, network and continual backprop implementation are by Dohare et al. ([MIT licence](https://github.com/shibhansh/loss-of-plasticity/blob/main/LICENSE)). The scripts in this repository were written with help from an AI assistant (Claude, Anthropic).
 
 ## Citation
 
