@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+# raw run files are ~100 MB each; commit the CSV exports in results/ instead
+*.pkl

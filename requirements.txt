@@ -1,0 +1,8 @@
+# Packages needed for the Online Permuted MNIST experiments only
+# (versions follow the official repository's requirements.txt).
+torch==2.1.0
+torchvision==0.16.0
+numpy==1.24.1
+scipy==1.11.2
+matplotlib==3.7.2
+tqdm==4.66.1
