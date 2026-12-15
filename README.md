@@ -104,7 +104,24 @@ python repro/animations/plot_unit_activity.py --bp repro/results/act_bp_seed0.np
 (Drop `caffeinate -i` on Linux.) These are the `s10` seed-0 settings with logging switched on. The logging draws no random numbers, so their accuracies must equal `s10` seed 0 at every step, which they do.
 
 **7. Animations:** see [Animations](#animations).
+
 ## Animations
+### Ablation, replacement rate 1e-4
+
+![Ablation, replacement rate 1e-4](results/abl4_ablation.gif)
+
+### Ablation, replacement rate 1e-6
+
+![Ablation, replacement rate 1e-6](results/abl6_ablation.gif)
+
+### One CBP step on the real network
+
+![One CBP step on the real network](results/cbp_step_real.gif)
+
+### Unit activity, hidden layer 1
+
+![Unit activity, hidden layer 1](results/unit_activity.gif)
+
 
 ```sh
 # run from lop/permuted_mnist with the lop environment active and PYTHONPATH set
